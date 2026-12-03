@@ -1,124 +1,134 @@
 # RUNWAY — See the consequence before you spend
 
-RUNWAY is a 30-day financial decision simulator built for the PROMPT RUN hackathon. It focuses on one differentiator: simulate a purchase, compare the consequences, and commit only when ready.
+**RUNWAY is a personal finance decision simulator that helps people understand the impact of a spending choice before making it.**
+
+Instead of only showing where money went, RUNWAY lets users model what could happen next: simulate a purchase, compare alternative scenarios, inspect the downstream effects, and commit a decision only when ready.
+
+> **Core idea:** Track → Simulate → Compare → Understand the domino effect → Decide.
+
+## Why RUNWAY?
+
+A conventional budget dashboard explains past spending. RUNWAY focuses on the decision in front of you.
+
+The simulator compares four possible futures:
+
+- **Buy now** — see the impact of making the purchase today.
+- **Spend less** — explore a lower-cost alternative.
+- **Wait 2 days** — understand the effect of delaying the purchase.
+- **Skip** — compare the outcome if the purchase is avoided.
+
+Each scenario shows how the decision can affect balance, safe-to-spend, forecast, financial runway, health, and risk.
+
+## Features
+
+| Area | What it does |
+| --- | --- |
+| **Overview** | Current balance, safe-to-spend, forecast, runway, health, risk, 30-day timeline, and transaction preview |
+| **Simulator** | Deterministic simulations, before/after results, scenario comparisons, and domino-effect metrics |
+| **Money** | Add or delete income and expenses, view category breakdowns, and manage the transaction ledger |
+| **Goals** | Create savings goals and track the remaining amount and required daily pace |
+| **Commitments** | Track upcoming fixed costs and add or remove commitments |
+| **Insights** | Understand rule-based financial health signals and recovery ideas |
+
+## What makes the simulator different?
+
+### Decision Impact Profile
+
+A simulation summarizes the magnitude of a decision through forecast, runway, and risk changes. It helps make the trade-offs visible rather than hiding them behind a single budget number.
+
+### Domino Effect
+
+The selected scenario is presented as **Before → Decision → After**, then traced through six downstream consequences. The goal is to make the impact of a choice understandable at a glance.
+
+### Explainable financial calculations
+
+The financial engine is deterministic: the same input state produces the same output. Core calculations live in pure functions under `src/engine`, separate from the UI and state store.
+
+A simulation works on a cloned state. It does not change persisted data unless the user explicitly commits the scenario.
+
+## Tech stack
+
+- **Frontend:** React 18, TypeScript, Vite
+- **Styling:** Tailwind CSS and a custom responsive design system
+- **State management:** Zustand
+- **Persistence:** Browser localStorage
+- **Visualizations:** SVG/CSS charts and Recharts
+- **Icons:** Lucide React
+- **Motion:** Motion
 
 ## Run locally
 
+### Prerequisites
+
+- Node.js
+- npm
+
+### Setup
+
 ```bash
+git clone https://github.com/Utsav-Y/runway-finance-simulator.git
+cd runway-finance-simulator
 npm install
 npm run dev
 ```
 
-## Production build
+Vite prints the local development URL in the terminal.
+
+### Quality checks and production build
 
 ```bash
+npm run typecheck
 npm run build
 npm run preview
 ```
 
-## Built with
-
-- React + TypeScript + Vite
-- Tailwind CSS (base utility setup) and a custom responsive design system
-- Zustand + localStorage persistence
-- Lightweight SVG/CSS charts for actual/projected balance and category visualization
-- Lucide React icons
-- Motion for transitions
-
-## Product areas
-
-- **Overview:** current balance, safe-to-spend, forecast, runway, health, risk, 30-day timeline and transaction preview.
-- **Simulator:** deterministic simulation, before/after results, scenario comparison and domino-effect metrics.
-- **Money:** add/delete expenses and income, category breakdown and editable transaction ledger.
-- **Goals:** create and delete savings goals; inspect remaining amount and required daily pace.
-- **Commitments:** track upcoming fixed costs and add/remove commitments.
-- **Insights:** transparent rule-based health breakdown, signals and recovery ideas.
-
-## Financial model notes
-
-All derived figures are calculated by pure functions in `src/engine`. Goal progress is tracked as a separate earmarked target; current goal savings are not subtracted from the balance a second time. Upcoming commitments and remaining goal targets reduce safe-to-spend. The month-end projection uses the historical average spend per elapsed challenge day plus future commitments and explicitly planned future transactions.
-
-A simulation clones the input state and never mutates the store. State changes only when a scenario is committed. The current challenge state persists in localStorage under `runway-finance-state`; use **Reset demo data** to restore the seeded Day 12 challenge.
-
-## Before a final hackathon submission
-
-- Run the app at desktop, tablet and mobile widths.
-- Test the full simulate → compare → commit → dashboard path.
-- Test adding and deleting a transaction, goal and commitment.
-- Run `npm run build` and resolve any issues in your target coding environment.
-
-## Product thesis
-
-**RUNWAY — See the consequence before you spend.**
-
-RUNWAY is intentionally different from a conventional budget dashboard. The primary action is not categorizing yesterday's spend; it is **simulating a decision before money leaves**. The engine compares four futures — Buy now, Spend less, Wait 2 days, or Skip — and exposes the downstream effect on balance, safe-to-spend, forecast, runway, health, and risk.
-
-### Core loop
-
-`TRACK → SIMULATE → COMPARE → SEE THE DOMINO EFFECT → DECIDE`
-
-## Architecture
+## Project structure
 
 ```text
 src/
-├── components/        Reusable visual primitives and decision-story components
-├── data/               Seed challenge data
-├── engine/             Pure financial calculations, simulation and recovery rules
-├── pages/              Feature-level page components
-├── store/              Zustand state + localStorage persistence
-├── types/              Shared domain types
-└── App.tsx             Workspace shell and page-level lazy loading
+├── components/   Reusable UI primitives and decision-story components
+├── data/         Seed challenge data
+├── engine/       Financial calculations, simulation, and recovery rules
+├── pages/        Feature-level page components
+├── store/        Zustand state and localStorage persistence
+├── types/        Shared domain types
+└── App.tsx       Workspace shell and page-level lazy loading
 ```
 
-Business calculations stay in `src/engine`; pages consume derived metrics instead of duplicating financial formulas. Simulation works on a cloned state and only mutates persisted state when a user explicitly commits a scenario.
+Business calculations are kept in `src/engine`. Pages consume derived metrics rather than duplicating financial formulas, while the store manages application state and persistence.
 
 ## Financial model
 
-The model is deterministic and explainable:
+The model uses transparent, deterministic calculations:
 
 - **Balance:** starting budget + income − completed expenses.
-- **Safe-to-spend:** current balance − upcoming commitments − remaining goal reserve, divided across the remaining days.
-- **Forecast:** current position projected forward using observed spending pace plus future fixed/planned obligations.
+- **Safe-to-spend:** current balance − upcoming commitments − remaining goal reserve, distributed across the remaining days.
+- **Forecast:** current position projected forward using observed spending pace and future fixed or planned obligations.
 - **Runway:** spendable balance divided by average daily spend, with zero-spend and negative cases handled safely.
-- **Risk:** weighted forecast, runway, commitment load and goal pressure signals.
-- **Health:** budget stability, spending control, savings progress, commitment load and emergency buffer.
+- **Risk:** weighted signals from forecast, runway, commitment load, and goal pressure.
+- **Health:** a rule-based view of budget stability, spending control, savings progress, commitment load, and emergency buffer.
 
-No external API or AI service is required to calculate a result, so the same input state produces the same simulation output.
+Goal progress is tracked as a separate earmarked target; current goal savings are not subtracted from the balance a second time. Upcoming commitments and remaining goal targets reduce safe-to-spend.
 
-## Signature UX
+The project does not require an external API or AI service to calculate results. Challenge state is stored locally in the browser under `runway-finance-state`. Use **Reset demo data** to restore the seeded Day 12 challenge.
 
-### Decision Impact Profile
+## Responsive design and accessibility
 
-After a simulation, RUNWAY summarizes the magnitude of the decision with forecast, runway and risk deltas. This is a planning visualization — not financial advice — and it helps the user understand whether a choice is a small adjustment or a month-shaping event.
-
-### Domino Effect
-
-The selected scenario is rendered as **Before → Decision → After**, then traced through six consequences. This is the product's signature interaction and is deliberately more explanatory than a conventional budget chart.
-
-## Responsive strategy
-
-The interface uses desktop sidebar navigation, a compact tablet layout, and a mobile bottom navigation bar. At narrow widths, dense ledger rows become stacked transaction cards, simulator panels collapse to one column, forms move to one-column layouts, and scenario options become vertically stacked. Interactive controls retain visible focus states and usable touch targets.
-
-## Performance strategy
-
-Feature pages are lazy-loaded so the workspace shell does not eagerly ship every page's JavaScript. Heavy visualization code is isolated by route where possible. The project avoids external runtime services and keeps persisted data local to the browser.
-
-## Accessibility
-
+- Desktop sidebar navigation, compact tablet layout, and mobile bottom navigation.
+- Dense ledger rows adapt into stacked transaction cards on narrow screens.
+- Simulator panels, forms, and scenario options adapt to smaller viewports.
 - Semantic buttons and labeled form controls.
-- Visible `:focus-visible` indicators.
-- `aria-current`, `aria-pressed`, live status messaging and dialog semantics where appropriate.
-- Reduced-motion media support.
-- Responsive layouts that avoid requiring horizontal page scrolling at mobile widths.
-- Local-only persistence; no account or server is required.
+- Visible `:focus-visible` indicators and appropriate ARIA state/live-region semantics.
+- Reduced-motion media support and mobile layouts designed to avoid horizontal page scrolling.
 
-## Submission checklist
+## Project background
 
-1. `npm run build`
-2. Test Overview, Simulator, Money, Goals, Commitments and Insights.
-3. Test the simulator flow: **simulate → compare → select → commit → dashboard**.
-4. Test add/delete transaction, goal and commitment.
-5. Test desktop, tablet and mobile widths, including a 320px-wide viewport.
-6. Refresh after a change to confirm local persistence.
-7. Verify the production deployment before the final hackathon submission.
+RUNWAY was built for the **PROMPT RUN** 6-hour web development hackathon. Its product thesis is simple: help users see the consequences of a financial decision before they spend.
 
+## Disclaimer
+
+RUNWAY is an educational planning tool. Its projections are estimates based on the data entered and the application's rules; they are not financial advice.
+
+---
+
+**RUNWAY — See the consequence before you spend.**
